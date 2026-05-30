@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LDD 추진 프로세스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@300;400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1012;
+    --ink-2:#33181f;
+    --paper:#f3eeec;
+    --paper-2:#e8e0dd;
+    --line:#d0c3c0;
+    --accent:#7c2d3a;
+    --accent-2:#b05566;
+    --gold:#a8842f;
+    --green:#2f6b54;
+    --red:#9c3a32;
+    --muted:#6a5d5e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Noto Sans KR',sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;
+    background-image:
+      radial-gradient(circle at 10% 6%, rgba(124,45,58,.06), transparent 42%),
+      radial-gradient(circle at 92% 95%, rgba(168,132,47,.045), transparent 42%);
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+  header{padding:60px 0 34px;border-bottom:2px solid var(--ink)}
+  .eyebrow{font-family:'Space Grotesk',sans-serif;letter-spacing:.3em;text-transform:uppercase;font-size:11.5px;color:var(--accent);font-weight:700}
+  h1{font-family:'Noto Serif KR',serif;font-weight:900;font-size:clamp(32px,5.6vw,58px);line-height:1.05;letter-spacing:-.02em;margin:13px 0 16px}
+  h1 .em{color:var(--accent);font-style:normal}
+  .lede{font-size:16px;color:var(--muted);max-width:690px;font-weight:300}
+
+  .triad{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:30px;border:1px solid var(--ink)}
+  @media(max-width:720px){.triad{grid-template-columns:1fr}}
+  .triad div{padding:18px 20px;border-right:1px solid var(--line)}
+  .triad div:last-child{border-right:none}
+  .triad .t{font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:.16em;color:var(--accent);font-weight:700}
+  .triad .v{font-family:'Noto Serif KR',serif;font-size:19px;font-weight:700;margin:5px 0 3px}
+  .triad .d{font-size:12px;color:var(--muted)}
+
+  /* findings → SPA bridge */
+  .bridge{margin:18px 0 6px;background:var(--ink);color:var(--paper);padding:26px 28px;border-radius:4px}
+  .bridge .bt{font-family:'Space Grotesk',sans-serif;font-size:10.5px;letter-spacing:.2em;color:var(--accent-2);font-weight:700;margin-bottom:16px}
+  .bflow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+  .bnode{background:rgba(176,85,102,.16);border:1px solid rgba(176,85,102,.42);padding:9px 13px;border-radius:4px;font-weight:500}
+  .bnode small{display:block;font-size:10px;color:#c79aa3;font-weight:300;margin-top:2px}
+  .bop{font-family:'Space Grotesk',sans-serif;color:var(--accent-2);font-weight:700;font-size:15px}
+  .bnode.start{background:rgba(156,58,50,.22);border-color:#9c3a32}
+  .bnote{margin-top:14px;font-size:12px;color:#b6a8aa;font-weight:300}
+
+  .rail{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line);padding:13px 0;backdrop-filter:blur(4px)}
+  .rail-inner{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .rail-inner::-webkit-scrollbar{display:none}
+  .pill{flex:0 0 auto;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:500;padding:6px 12px;border:1px solid var(--line);border-radius:40px;color:var(--muted);cursor:pointer;white-space:nowrap;transition:.2s;background:transparent}
+  .pill:hover{border-color:var(--accent);color:var(--accent)}
+  .pill b{color:var(--accent);font-weight:700;margin-right:5px}
+
+  .phases{padding:42px 0 16px}
+  .phase{border:1px solid var(--line);background:rgba(255,255,255,.5);margin-bottom:13px;opacity:0;transform:translateY(20px);transition:opacity .55s ease,transform .55s ease,border-color .25s}
+  .phase.show{opacity:1;transform:none}
+  .phase.open{border-color:var(--ink)}
+  .phase-head{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:18px;padding:21px 26px;cursor:pointer}
+  .num{font-family:'Space Grotesk',sans-serif;font-size:29px;font-weight:700;color:var(--accent);line-height:1}
+  .num small{display:block;font-size:8.5px;letter-spacing:.13em;color:var(--muted);margin-top:5px;font-weight:500}
+  .phase-title{font-family:'Noto Serif KR',serif;font-weight:700;font-size:20px;letter-spacing:-.01em}
+  .phase-sub{font-size:12.5px;color:var(--muted);font-weight:300;margin-top:3px}
+  .phase-right{display:flex;align-items:center;gap:16px}
+  .out{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink);background:var(--paper-2);padding:5px 11px;border-radius:4px;white-space:nowrap}
+  .chev{font-size:18px;color:var(--muted);transition:transform .3s}
+  .phase.open .chev{transform:rotate(90deg);color:var(--accent)}
+  .phase-body{max-height:0;overflow:hidden;transition:max-height .45s ease}
+  .phase.open .phase-body{max-height:1700px}
+  .body-inner{padding:4px 26px 28px;border-top:1px dashed var(--line);margin:0 26px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:20px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}.phase-head{grid-template-columns:50px 1fr;gap:13px}.phase-right{grid-column:1/-1;justify-content:flex-end}}
+  .block h4{font-family:'Space Grotesk',sans-serif;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:9px;font-weight:700}
+  .block ul{list-style:none}
+  .block li{font-size:13.5px;padding:5px 0 5px 18px;position:relative;color:var(--ink-2)}
+  .block li::before{content:'';position:absolute;left:0;top:13px;width:6px;height:6px;background:var(--accent);transform:rotate(45deg)}
+  .deliver li::before{background:var(--gold)}
+  .answer{margin-top:20px;background:rgba(124,45,58,.07);border-left:3px solid var(--accent);padding:13px 18px;font-size:13px;color:var(--ink-2)}
+  .answer b{color:var(--accent);font-family:'Noto Serif KR',serif}
+  .ex{margin-top:12px;background:var(--ink);color:#ddccce;padding:13px 18px;border-radius:3px;font-size:12.5px;font-weight:300}
+  .ex b{color:var(--accent-2);font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:.14em;display:block;margin-bottom:5px}
+  .pitfall{margin-top:12px;border-left:3px solid var(--red);background:rgba(156,58,50,.07);padding:12px 18px;font-size:13px;color:var(--ink-2)}
+  .pitfall b{color:var(--red);font-family:'Noto Serif KR',serif}
+
+  .critical{margin:48px 0 28px;background:var(--ink);color:var(--paper);border-radius:4px;padding:42px 40px;position:relative;overflow:hidden}
+  .critical::after{content:'';position:absolute;right:-50px;top:-50px;width:220px;height:220px;border:1px solid rgba(176,85,102,.22);border-radius:50%}
+  .critical .eyebrow{color:var(--accent-2)}
+  .critical h2{font-family:'Noto Serif KR',serif;font-weight:700;font-size:26px;margin:12px 0 22px;letter-spacing:-.01em}
+  .crit-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:720px){.crit-grid{grid-template-columns:1fr}.critical{padding:30px 24px}}
+  .crit-card{border:1px solid rgba(243,238,236,.15);padding:19px;border-radius:3px}
+  .crit-card .k{font-family:'Space Grotesk',sans-serif;color:var(--accent-2);font-size:13px;font-weight:700;margin-bottom:8px}
+  .crit-card p{font-size:13.5px;font-weight:300;color:#d6c8ca}
+
+  .questions{margin:28px 0 64px}
+  .questions h3{font-family:'Noto Serif KR',serif;font-size:19px;margin-bottom:14px}
+  .q{display:flex;gap:16px;padding:15px 0;border-bottom:1px solid var(--line)}
+  .q .qn{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--accent);font-size:18px;flex:0 0 auto}
+  .q p{font-size:14.5px;color:var(--ink-2)}
+  footer{padding:24px 0 56px;border-top:2px solid var(--ink);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Legal Due Diligence · Execution Process</div>
+    <h1>LDD <span class="em">추진 프로세스</span></h1>
+    <p class="lede">법무실사는 '문서 검토'가 아니다. 두 가지를 만들어낸다 — ① 거래를 깨야 할 Deal-breaker를 먼저 찾고, ② 나머지 위험을 계약 조항(진술보장·선행조건·손해배상)으로 매수인에게 유리하게 배분한다. LDD의 산출물은 보고서가 아니라 SPA의 방어 구조다.</p>
+
+    <div class="triad">
+      <div><div class="t">① RED FLAGS</div><div class="v">Deal-breaker 식별</div><div class="d">거래를 깰 치명적 법률 하자 — 최우선</div></div>
+      <div><div class="t">② RISK ALLOCATION</div><div class="v">계약상 위험 배분</div><div class="d">R&amp;W · CP · 손해배상으로 매수인 보호</div></div>
+      <div><div class="t">③ CLOSING CONDITIONS</div><div class="v">선행조건(CP)</div><div class="d">규제 승인 · 동의 취득 · 하자 치유</div></div>
+    </div>
+
+    <div class="bridge">
+      <div class="bt">LDD FINDINGS → SPA · 발견을 계약 방어로 번역하는 경로</div>
+      <div class="bflow">
+        <div class="bnode start">Red Flag / 법률 하자<small>실사 발견사항</small></div>
+        <span class="bop">→</span>
+        <div class="bnode">진술·보장(R&amp;W)<small>매도인 확약</small></div>
+        <span class="bop">→</span>
+        <div class="bnode">선행조건(CP)<small>클로징 전 치유</small></div>
+        <span class="bop">→</span>
+        <div class="bnode">손해배상·특별면책<small>Indemnity / Escrow</small></div>
+        <span class="bop">→</span>
+        <div class="bnode">가격조정 / Walk-away<small>최후 방어</small></div>
+      </div>
+      <div class="bnote">→ 알려진 위험(known risk)은 일반 R&amp;W가 아니라 '특별면책(specific indemnity)'으로 따로 못 박아야 한다. 번역되지 않은 발견사항은 매수인이 떠안는 위험이다.</div>
+    </div>
+  </header>
+</div>
+
+<div class="rail"><div class="wrap"><div class="rail-inner" id="rail"></div></div></div>
+
+<div class="wrap">
+  <div class="phases" id="phases"></div>
+
+  <section class="critical">
+    <div class="eyebrow">Mentor's Note · 냉정한 관점</div>
+    <h2>LDD의 1차 임무는 '계약서 작성'이 아니라 '거래 중단 사유 발견'이다</h2>
+    <div class="crit-grid">
+      <div class="crit-card">
+        <div class="k">01 · Deal-breaker 우선</div>
+        <p>모든 하자가 동등하지 않다. 인수가 차감으로 흡수 불가능한 치명적 하자(자본구조 결함, 핵심계약 해지 위험, 미해결 거액 소송)를 먼저 분리하라. 나머지는 가격·계약으로 배분하면 되지만, Deal-breaker는 처음부터 No-Go 신호다.</p>
+      </div>
+      <div class="crit-card">
+        <div class="k">02 · Change of Control 조항</div>
+        <p>인수(지배권 변경) 자체가 트리거가 되어 핵심 매출계약·차입금·라이선스가 해지·조기상환되면, 사는 순간 자산이 증발한다. COC 조항은 계약 검토에서 가장 먼저 훑어야 할 항목이며, 동의(consent) 취득을 CP로 못 박아야 한다.</p>
+      </div>
+      <div class="crit-card">
+        <div class="k">03 · 진술보장은 4요소가 전부</div>
+        <p>R&amp;W는 '범위·존속기간·한도(cap)·면책(basket)'의 조합으로 작동한다. 가격에만 집중하다 이 조항을 양보하면, 사후에 하자가 터져도 회수할 길이 없다. 분쟁의 대부분이 이 조항 해석에서 발생한다.</p>
+      </div>
+      <div class="crit-card">
+        <div class="k">04 · 알려진 위험은 특별면책으로</div>
+        <p>실사로 이미 발견한 위험(진행 소송, 세무 추징 가능성, 미완료 실사 영역)은 일반 R&amp;W로 커버되지 않는 경우가 많다. 반드시 '특별면책(specific indemnity)' 또는 에스크로로 별도 분리해 매도인에게 귀속시켜야 한다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="questions">
+    <h3>더 나은 방향을 위한 질문</h3>
+    <div class="q"><div class="qn">Q1</div><p>지금 딜의 자본구조(전환사채·상환전환우선주 등)에 <b>지배권 변경 시 조기상환·해지 트리거</b>가 있는가? 있다면 클로징 전 상환 또는 인수가 차감을 <b>CP/Deal-breaker</b>로 문서화했는가?</p></div>
+    <div class="q"><div class="qn">Q2</div><p>매출 상위 거래처·특수관계자 계약에 <b>Change of Control 조항</b>이 있는가? 인수로 인해 해당 매출이 이탈하면, 그 손실은 누가(매수인/매도인) 부담하도록 계약에 배분돼 있는가?</p></div>
+    <div class="q"><div class="qn">Q3</div><p>실사로 이미 <b>알게 된 위험</b>(진행 소송·미완료 실사 영역·핵심인력 이탈)을 일반 진술보장에 묻어두지 않고, <b>특별면책·에스크로</b>로 따로 분리해 매도인에게 귀속시켰는가?</p></div>
+  </section>
+</div>
+
+<div class="wrap">
+  <footer>
+    <span>Legal Due Diligence Process · 8 Phases</span>
+    <span>Red Flag → R&amp;W · CP · Indemnity 번역 기준</span>
+  </footer>
+</div>
+
+<script>
+const PHASES=[
+  {
+    n:"01", code:"SCOPING", out:"Document Request List",
+    title:"착수 & 정보요청",
+    sub:"실사 범위 · 중요성 기준 · DRL · VDR 접근",
+    act:["실사 범위 및 중요성 기준(materiality threshold) 설정","법률 정보요청목록(DRL) 작성·발송","VDR(가상데이터룸) 접근 및 문서 인덱싱","대상회사·자회사·해외법인 등 실사 범위(연결 범위) 확정"],
+    del:["Document Request List (DRL)","실사 범위·중요성 기준 메모"],
+    ans:"무엇을 '중요한 하자'로 볼지의 기준이 여기서 정해진다. 범위에서 해외법인·자회사를 빠뜨리면 그 법적 위험은 통째로 사각지대가 된다.",
+    ex:"실무 예시 — 해외법인(예: 프랑스 Alsace 등)이 실사 범위에서 빠지거나 자료 미비로 미완료되면, 그 법인의 자산·부채·계약 리스크는 클로징 조건(CP)에 '실사 완료'를 넣어 보전해야 한다.",
+    pit:"중요성 기준 없이 모든 문서를 동등하게 검토. 핵심 하자에 자원을 집중하지 못해 정작 Deal-breaker를 놓친다."
+  },
+  {
+    n:"02", code:"CORPORATE", out:"자본구조 검토표",
+    title:"회사 조직 & 자본구조",
+    sub:"정관 · 주주명부 · 종류주식 · 주주간계약",
+    act:["정관·등기부·이사회/주주총회 의사록 검토","주주명부·자본금 변동 이력 및 적법성 확인","종류주식(RCPS·CB·BW 등)·스톡옵션·워런트 권리관계 분석","기존 주주간계약(SHA)의 우선매수권·동반매도권 등 점검"],
+    del:["자본구조(Cap Table) 검증","주주간계약·옵션 권리관계 맵"],
+    ans:"매수하는 '지분 100%'가 진짜 깨끗한 100%인가. 전환사채·우선주·옵션이 잠재 희석을 일으키거나 지배권 변경 시 권리를 트리거하면, 인수 구조 자체가 흔들린다.",
+    ex:"실무 예시 — 상환전환우선주(RCPS)·유동성전환사채가 남아 있으면, 사채권자의 조기상환청구권·전환권이 클로징을 가로막는다. 클로징 전 전액 상환 또는 인수가 차감을 Deal-breaker급 조건으로 다뤄야 한다.",
+    pit:"보통주 지분율만 보고 '100% 인수'로 판단. 잠재주식·우선권을 놓치면 클로징 직전 권리 행사로 거래가 무너진다."
+  },
+  {
+    n:"03", code:"CONTRACTS", out:"COC 조항 인벤토리",
+    title:"주요 계약 검토",
+    sub:"Material Contracts · Change of Control · 독점/경업",
+    act:["주요 매출·공급·금융 계약 식별 및 핵심 조항 분석","지배권 변경(Change of Control) 조항 전수 점검","독점·경업금지·최혜대우(MFN)·위약 조항 검토","특수관계자·계열사 간 거래 계약의 지속성 점검"],
+    del:["Material Contracts 요약표","COC / 동의취득 필요 계약 목록"],
+    ans:"인수로 인해 핵심 계약이 깨지는가. 사는 순간 매출·자금조달이 끊기는 COC 조항이 가장 치명적이며, 동의(consent) 취득을 CP로 묶어야 한다.",
+    ex:"실무 예시 — 특수관계자 매출 비중이 의미 있게 큰 타깃(예: 계열사·해외법인 거래 약 9%)은, 지배구조 변경 시 그 거래가 유지될지 계약상 보장이 없다. 거래 유지를 계약화하거나 이탈 시 손실을 매도인에게 배분해야 한다.",
+    pit:"계약을 양적으로만 검토하고 COC·해지 트리거를 놓침. 인수가 곧 계약 해지가 되는 구조를 사후에 발견하면 손쓸 수 없다."
+  },
+  {
+    n:"04", code:"ASSETS/IP", out:"자산·IP 권리관계",
+    title:"자산 & 지식재산",
+    sub:"부동산 · 담보 · 특허/상표 · 라이선스",
+    act:["부동산 소유권·임차권·담보설정(근저당 등) 확인","핵심 설비·자산의 소유권 및 처분 제한 점검","특허·상표·디자인 등 IP 권리 보유·유효성 확인","라이선스 인(In)/아웃(Out) 계약 및 의존도 분석"],
+    del:["자산 권리관계 검증","IP 포트폴리오·라이선스 맵"],
+    ans:"사업을 돌리는 자산·권리를 타깃이 실제로 '온전히' 보유하는가. 핵심 IP가 타인 소유이거나 라이선스에 의존하면, 그 의존이 사업 가치의 약한 고리다.",
+    ex:"실무 예시 — 부동산에 과도한 담보가 설정돼 있거나 핵심 브랜드·상표가 창업자 개인 명의이면, 권리 이전·담보 해지를 CP로 요구해야 한다.",
+    pit:"자산의 '존재'만 확인하고 '권리관계'를 안 봄. 담보·처분제한·타인 명의 IP는 가치를 갉아먹는 숨은 제약이다."
+  },
+  {
+    n:"05", code:"LABOR", out:"노무 리스크 / Keyman",
+    title:"인사 & 노무",
+    sub:"근로계약 · 노조 · 핵심인력 · 퇴직급여",
+    act:["근로계약·취업규칙·노조 단체협약 검토","미지급 수당·퇴직급여 충당 적정성 점검","핵심인력(Keyman) 식별 및 이탈 리스크 평가","인수 후 구조조정·고용승계 관련 법적 제약 분석"],
+    del:["노무 리스크 검토","Keyman 의존도·리텐션 안"],
+    ans:"인수 후에도 사람과 노무 질서가 유지되는가. 미지급 노무채권은 우발부채이고, 핵심인력 이탈은 사업 가치 자체를 파괴한다.",
+    ex:"실무 예시 — 의사결정이 CEO 1인에게 집중된 구조(keyman 의존)는 인수 후 그가 떠나면 사업이 흔들린다. 경영진 유지(lock-up)·경업금지·인센티브 조건을 계약에 필수로 넣어야 한다.",
+    pit:"keyman 의존을 정성적 코멘트로만 남김. 핵심인력 리텐션을 계약 조건(lock-up·earn-out)으로 묶지 않으면 가치가 새어나간다."
+  },
+  {
+    n:"06", code:"LITIGATION", out:"소송·분쟁 목록",
+    title:"규제·소송 & 분쟁",
+    sub:"진행/잠재 소송 · 행정처분 · 우발채무",
+    act:["진행 중·잠재 소송 및 청구 전수 파악","행정처분·과징금·시정명령 이력 점검","보증·약정 등 부외 우발채무 식별","승소/패소 가능성 및 예상 손실액 평가"],
+    del:["소송·분쟁 인벤토리","우발채무 평가표"],
+    ans:"숨은 청구가 얼마나, 얼마짜리로 있는가. 거액·결과 불확실한 소송은 가격으로 흡수할 수 없으므로 특별면책·에스크로로 매도인에게 귀속시켜야 한다.",
+    ex:"실무 예시 — 진행 소송이나 추징 가능성이 있는 항목은 FDD의 우발부채 평가와 교차 검증하고, 일반 진술보장이 아니라 별도 특별면책 조항으로 분리해야 한다.",
+    pit:"소송을 '리스크 있음'으로만 나열. 금액·발생가능성 평가와 계약상 배분(특별면책) 없이는 매수인이 그대로 떠안는다."
+  },
+  {
+    n:"07", code:"COMPLIANCE", out:"준법·인허가 점검",
+    title:"인허가 & 준법·정보보호",
+    sub:"인허가 · 공정거래 · 개인정보 · 환경",
+    act:["사업 영위 필수 인허가 보유·유효성 및 승계 가능성 확인","기업결합신고(공정위) 등 규제 승인 필요성 검토","개인정보·데이터보호·소비자 관련 규제 준수 점검","환경 인허가·오염·규제 준수 등 법적 노출 확인"],
+    del:["인허가·규제 승인 맵","준법(Compliance) 리스크 노트"],
+    ans:"규제 승인 없이 클로징이 가능한가, 인허가가 인수 후에도 승계되는가. 규제 승인은 클로징의 전제조건(CP)이자 일정 리스크의 핵심 변수다.",
+    ex:"실무 예시 — 일정 규모 이상 거래는 공정위 기업결합신고 승인이 Closing의 선행조건이 된다. 인허가가 지배권 변경 시 자동 승계되지 않는 업종이면, 재취득 절차를 CP에 반영해야 한다.",
+    pit:"인허가의 '보유'만 확인하고 '지배권 변경 시 승계 가능성'을 놓침. 인수 후 인허가가 실효되면 사업 자체가 정지된다."
+  },
+  {
+    n:"08", code:"REPORTING", out:"Red Flag Report → SPA",
+    title:"보고 & 딜 반영",
+    sub:"Red Flag Report · R&W · CP · Indemnity 권고",
+    act:["발견사항 등급화: Deal-breaker / 가격반영 / 계약배분 / 경미","Red Flag Report 및 Issues List 작성","진술보장(R&W)·선행조건(CP)·손해배상·특별면책 권고안 도출","SPA 협상팀에 법률 인풋 및 조항 초안 전달"],
+    del:["Red Flag / LDD Report (Final)","R&W·CP·Indemnity 권고 + SPA 인풋"],
+    ans:"발견을 계약 방어로 번역하는 마지막 관문. 모든 하자는 Deal-breaker·가격차감·R&W·CP·특별면책 중 하나로 귀결되어야 하며, 분류되지 않은 하자는 매수인의 부담으로 남는다.",
+    ex:null,
+    pit:"법적 하자를 보고서에 나열만 하고 SPA 조항으로 못 박지 못함. 협상 막바지 Deal Fever 속에서 진술보장·면책 양보로 모든 검토가 무력화되는 것이 가장 흔한 실패."
+  }
+];
+
+const railEl=document.getElementById('rail');
+const phasesEl=document.getElementById('phases');
+
+PHASES.forEach((p,i)=>{
+  const pill=document.createElement('div');
+  pill.className='pill';
+  pill.innerHTML=`<b>${p.n}</b>${p.title}`;
+  pill.onclick=()=>{const c=document.getElementById('ph'+i);c.querySelector('.phase').classList.add('open');c.scrollIntoView({behavior:'smooth',block:'center'});};
+  railEl.appendChild(pill);
+
+  const wrap=document.createElement('div');
+  wrap.id='ph'+i;
+  const ex=p.ex?`<div class="ex"><b>실무 예시</b>${p.ex}</div>`:'';
+  wrap.innerHTML=`
+  <div class="phase">
+    <div class="phase-head">
+      <div class="num">${p.n}<small>${p.code}</small></div>
+      <div><div class="phase-title">${p.title}</div><div class="phase-sub">${p.sub}</div></div>
+      <div class="phase-right"><div class="out">${p.out}</div><div class="chev">›</div></div>
+    </div>
+    <div class="phase-body"><div class="body-inner">
+      <div class="grid">
+        <div class="block"><h4>핵심 활동</h4><ul>${p.act.map(a=>`<li>${a}</li>`).join('')}</ul></div>
+        <div class="block"><h4>주요 산출물</h4><ul class="deliver">${p.del.map(d=>`<li>${d}</li>`).join('')}</ul></div>
+      </div>
+      <div class="answer"><b>답해야 할 질문</b> · ${p.ans}</div>
+      ${ex}
+      <div class="pitfall"><b>흔한 실패</b> · ${p.pit}</div>
+    </div></div>
+  </div>`;
+  phasesEl.appendChild(wrap);
+  const phase=wrap.querySelector('.phase');
+  wrap.querySelector('.phase-head').onclick=()=>phase.classList.toggle('open');
+});
+
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('show'),60);io.unobserve(e.target);}});},{threshold:.12});
+document.querySelectorAll('.phase').forEach(el=>io.observe(el));
+setTimeout(()=>document.querySelector('#ph0 .phase').classList.add('open'),400);
+</script>
+</body>
+</html>
